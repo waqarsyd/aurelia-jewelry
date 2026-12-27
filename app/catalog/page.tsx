@@ -1,18 +1,7 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { CatalogClient } from '@/components/shop/CatalogClient';
+import { redirect } from "next/navigation";
+import { routeQuery, type RouteQuery } from "../../data/route-query";
 
-export const metadata: Metadata = {
-  title: 'Collections | Aurelia Fine Jewelry',
-  description:
-    'Filter sculptural rings, necklaces, earrings, and bracelets by precious metal, certified gemstone, occasion, and price.',
-};
-
-export default async function CatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const params = await searchParams;
-  return <CatalogClient initialCategory={params.category ?? 'all'} />;
+export default async function Page({ searchParams }: { searchParams: Promise<RouteQuery> }) {
+  const query = routeQuery(await searchParams).toString();
+  redirect(query ? `/collections?${query}` : "/collections");
 }

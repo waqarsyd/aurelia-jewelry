@@ -1,52 +1,13 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import type { Metadata } from 'next';
-import {
-  getProductBySlug,
-  PRODUCTS,
-  type GemstoneId,
-  type MetalId,
-} from '@/data/products';
-import { ConfiguratorView } from '@/components/configurator/ConfiguratorView';
+import { notFound, redirect } from "next/navigation";
+import { productHref, products } from "../../../data/products";
+import { routeQuery, type RouteQuery } from "../../../data/route-query";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: product.slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) {
-    return { title: 'Piece Not Found | Aurelia Fine Jewelry' };
-  }
-  return {
-    title: `${product.name} — 3D Configurator | Aurelia Fine Jewelry`,
-    description: product.description,
-  };
-}
-
-export default async function ConfigureProductPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ metal?: string; gemstone?: string; explode?: string }>;
+export default async function Page({ params, searchParams }: {
+  params: Promise<{ slug: string }>; searchParams: Promise<RouteQuery>;
 }) {
   const { slug } = await params;
-  const query = await searchParams;
-  const product = getProductBySlug(slug);
+  const product = products.find((item) => item.slug === slug);
   if (!product) notFound();
-
-  return (
-    <ConfiguratorView
-      product={product}
-      initialMetal={query.metal as MetalId | undefined}
-      initialGemstone={query.gemstone as GemstoneId | undefined}
-      initialExplode={query.explode === '1' || query.explode === 'true'}
-    />
-  );
+  const query = routeQuery(await searchParams).toString();
+  redirect(query ? `${productHref(product)}?${query}` : productHref(product));
 }

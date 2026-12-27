@@ -1,18 +1,8 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  transpilePackages: ["three"],
-  images: {
-    unoptimized: true,
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+const config: NextConfig = {
+  experimental: { useTypeScriptCli: false },
+  allowedDevOrigins: process.env.CODEX_PREVIEW_HOST ? [process.env.CODEX_PREVIEW_HOST] : undefined,
 };
 
-export default nextConfig;
+export default config;

@@ -1,18 +1,12 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { CatalogClient } from '@/components/shop/CatalogClient';
+import type { Metadata } from "next";
+import { categories } from "../../data/products";
+import { routeQuery, type RouteQuery } from "../../data/route-query";
+import { Storefront } from "../../components/shop/Storefront";
 
-export const metadata: Metadata = {
-  title: 'Collections | Aurelia Fine Jewelry',
-  description:
-    'Filter sculptural rings, necklaces, earrings, and bracelets by precious metal, certified gemstone, occasion, and price.',
-};
+export const metadata: Metadata = { title: "The Collections | Aurelia Fine Jewelry" };
 
-export default async function CollectionsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const params = await searchParams;
-  return <CatalogClient initialCategory={params.category ?? 'all'} />;
+export default async function CollectionsPage({ searchParams }: { searchParams: Promise<RouteQuery> }) {
+  const slug = routeQuery(await searchParams).get("category")?.toLowerCase();
+  const category = categories.find((item) => item.toLowerCase() === slug) ?? "All Jewelry";
+  return <Storefront key={category} initialCategory={category} />;
 }
